@@ -1,0 +1,55 @@
+defaults:
+  - head_base_config
+  - _self_
+  - override hydra/job_logging: stdout
+
+model: conversion_head
+
+# --- Данные ---
+pairs_file: ${data_root}/data/pair_dataset.ods
+sentence_texts_file: ${data_root}/data/sentence-text.ods 
+data_root: ${oc.env:PROJECT_ROOT,/workspaces/project130-b2} 
+train_speakers: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18]
+val_speakers: [3, 13] 
+use_phonemes: true
+phoneme_val_speakers: [Gr1-2/13, Gr1-2/14, Gr2-2/14, Gr2-2/15]
+phoneme_post_stages: [2, 3, 4]
+
+featurizer_model: microsoft/wavlm-base-plus
+input_layers: [3, 6, 9, 12]
+align_layer: 6
+n_mels: 128
+segment_frames: 300 
+augmentations: true
+normalize_loudness: true 
+
+# --- Модель ---
+d_model: 256
+n_conv: 3
+n_transformer: 4
+n_heads: 4
+dropout: 0.1
+use_after_mel: true
+residual: false
+
+# --- Обучение ---
+lr: 3.0e-4
+weight_decay: 1.0e-2
+batch_size: 16
+max_epochs: 150
+max_patience: 25
+lambda_delta: 1.0
+seed: 555
+
+# --- Валидация по разборчивости ---
+cer_every: 5
+n_cer_items: 124  
+asr_model: v3_rnnt 
+griffin_lim_iters: 64
+
+out_dir: ${data_root}/outputs/gigaam_split2/head
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

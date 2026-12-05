@@ -1,0 +1,45 @@
+defaults:
+  - eval_vc_base_config
+  - _self_
+  - override hydra/job_logging: stdout  
+
+# --- Данные ---
+pairs_file: ${data_root}/data/pair_dataset.ods
+sentence_texts_file: ${data_root}/data/sentence-text.ods  
+data_root: ${oc.env:PROJECT_ROOT,/workspaces/project130-b2}  
+test_speakers: [19, 20]
+limit: null 
+
+# --- Режимы ---
+# pre_real | post_real | pre_griffinlim | pre_hifigan_resynth | post_knnvc
+# | pre_warped_griffinlim | post_head | pre_units_resynth | pre_warped_units | post_units
+modes: [pre_real, post_real, pre_griffinlim, pre_hifigan_resynth, post_knnvc]
+run_name: null 
+
+# --- kNN-VC ---
+wavlm_ckpt: ${data_root}/checkpoints/WavLM-Large.pt
+hifigan_ckpt: ${data_root}/checkpoints/prematch_g_02500000.pt
+topk: 4
+matching_scope: speaker  # speaker — записи до операции этого спикера; all — всех спикеров
+
+asr_model: v3_rnnt
+sv_model: microsoft/wavlm-base-plus-sv
+reference_text: gold  
+compute_mcd: true
+
+griffinlim_n_mels: 128
+
+head_ckpt: null  # 
+unit_decoder_ckpt: null 
+unit_head_ckpt: null
+featurizer_model: microsoft/wavlm-base-plus
+align_layer: 6
+griffin_lim_iters: 64 
+
+out_dir: ${data_root}/outputs/vc_eval
+n_audio_artifacts: 3
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

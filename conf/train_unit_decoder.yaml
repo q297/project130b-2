@@ -1,0 +1,53 @@
+defaults:
+  - unit_decoder_base_config
+  - _self_
+  - override hydra/job_logging: stdout
+model: unit_decoder
+
+pairs_file: ${data_root}/data/pair_dataset.ods
+sentence_texts_file: ${data_root}/data/sentence-text.ods 
+data_root: ${oc.env:PROJECT_ROOT,/workspaces/project130-b2} 
+train_speakers: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18]
+val_speakers: [3, 13] 
+use_phonemes: true
+phoneme_val_speakers: [Gr1-2/13, Gr1-2/14, Gr2-2/14, Gr2-2/15]
+
+featurizer_model: microsoft/wavlm-base-plus
+unit_layer: 6
+sv_model: microsoft/wavlm-base-plus-sv
+n_mels: 128
+normalize_loudness: true
+segment_frames: 300
+unit_noise: 0.05  # доля случайно заменённых единиц при обучении
+
+# --- Словарь единиц ---
+n_units: 500
+kmeans_seed: 555
+
+# --- Модель ---
+d_model: 256
+n_conv: 3
+n_transformer: 4
+n_heads: 4
+dropout: 0.1
+
+# --- Обучение ---
+lr: 3.0e-4
+weight_decay: 1.0e-2
+batch_size: 16
+max_epochs: 200
+max_patience: 30
+lambda_delta: 1.0
+seed: 555
+
+# --- Валидация по разборчивости (все записи до операции спикеров 17–18) ---
+cer_every: 5
+asr_model: v3_rnnt 
+griffin_lim_iters: 64
+
+out_dir: ${data_root}/outputs/gigaam_split2/unit_decoder
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

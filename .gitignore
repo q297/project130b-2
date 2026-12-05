@@ -2,6 +2,7 @@ data/.~lock.dataset.ods#
 data/raw/
 data/test_sounds
 __pycache__
+.venv
 data/dataset_copy.ods
 *.pt
 src/models/CNN_CHECK.py
@@ -9,3 +10,5 @@ mlflow.db
 *.csv
 *.png
 *.wav
+outputs/
+checkpoints/

@@ -1,0 +1,50 @@
+defaults:
+  - unit_head_base_config
+  - _self_
+  - override hydra/job_logging: stdout  
+
+model: unit_head
+
+unit_decoder_ckpt: ${data_root}/outputs/gigaam_split2/unit_decoder/best_unit_decoder_cer.pt
+
+# --- Данные: пары после→до ---
+pairs_file: ${data_root}/data/pair_dataset.ods
+sentence_texts_file: ${data_root}/data/sentence-text.ods  
+data_root: ${oc.env:PROJECT_ROOT,/workspaces/project130-b2}  
+train_speakers: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18]
+val_speakers: [3, 13]  
+use_phonemes: true
+phoneme_val_speakers: [Gr1-2/13, Gr1-2/14, Gr2-2/14, Gr2-2/15]
+phoneme_post_stages: [2, 3, 4]
+
+featurizer_model: microsoft/wavlm-base-plus
+input_layers: [3, 6, 9, 12]
+align_layer: 6
+segment_frames: 150  
+augmentations: true
+
+d_model: 256
+n_conv: 3
+n_transformer: 4
+n_heads: 4
+dropout: 0.1
+
+lr: 3.0e-4
+weight_decay: 1.0e-2
+batch_size: 16
+max_epochs: 150
+max_patience: 25
+label_smoothing: 0.1
+seed: 555
+
+cer_every: 5
+asr_model: v3_rnnt  
+sv_model: microsoft/wavlm-base-plus-sv
+griffin_lim_iters: 64
+
+out_dir: ${data_root}/outputs/gigaam_split2/unit_head
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

@@ -1,0 +1,36 @@
+defaults:
+  - adapt_unit_head_base_config
+  - _self_
+  - override hydra/job_logging: stdout  
+
+model: adapt_unit_head
+
+unit_head_ckpt: ${data_root}/outputs/gigaam_split2/unit_head/best_unit_head_cer.pt
+
+# --- Данные ---
+pairs_file: ${data_root}/data/pair_dataset.ods
+sentence_texts_file: ${data_root}/data/sentence-text.ods  
+data_root: ${oc.env:PROJECT_ROOT,/workspaces/project130-b2} 
+speakers: [19, 20, 3, 13]
+segment_frames: 150
+augmentations: true
+
+# --- Протокол: кросс-валидация по фразам, все сессии одной фразы в одном фолде ---
+n_folds: 5
+epochs: 40
+lr: 1.0e-4
+weight_decay: 1.0e-2
+batch_size: 8
+label_smoothing: 0.1
+seed: 555
+
+asr_model: v3_rnnt  
+sv_model: microsoft/wavlm-base-plus-sv
+griffin_lim_iters: 64
+
+out_dir: ${data_root}/outputs/gigaam_split2/unit_head_adapt
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .

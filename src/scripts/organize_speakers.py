@@ -1,12 +1,16 @@
 """
-Использование:
-  python organize_speakers.py --ods pair_dataset.ods --output dataset/
+Usage:
+  python organize_speakers.py ods=pair_dataset.ods output=dataset/
 """
 
-import argparse
 import shutil
-import pandas as pd
+from dataclasses import dataclass
 from pathlib import Path
+
+import hydra
+import pandas as pd
+from hydra.core.config_store import ConfigStore
+from omegaconf import MISSING
 
 
 def organize(ods_path: str, output_dir: str, base_dir: str = "."):
@@ -55,15 +59,21 @@ def organize(ods_path: str, output_dir: str, base_dir: str = "."):
         print(f"  {speaker_dir.name}: before={before_count}, after={after_count}")
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--ods", required=True, help="Путь к pair_dataset.ods")
-    parser.add_argument("--output", required=True, help="Папка для результата")
-    parser.add_argument(
-        "--base_dir",
-        default=".",
-        help="Базовая директория для путей из ODS (по умолчанию текущая)",
-    )
-    args = parser.parse_args()
+@dataclass
+class OrganizeConfig:
+    ods: str = MISSING  # Path to pair_dataset.ods
+    output: str = MISSING  # Output folder
+    base_dir: str = "."  # Base directory for paths from the ODS (defaults to the current one)
 
-    organize(args.ods, args.output, args.base_dir)
+
+cs = ConfigStore.instance()
+cs.store(name="organize_config", node=OrganizeConfig)
+
+
+@hydra.main(version_base="1.3", config_path=None, config_name="organize_config")
+def main(cfg: OrganizeConfig) -> None:
+    organize(cfg.ods, cfg.output, cfg.base_dir)
+
+
+if __name__ == "__main__":
+    main()

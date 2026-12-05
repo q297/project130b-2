@@ -1,0 +1,47 @@
+[project]
+name = "project130"
+version = "0.1.0"
+description = "Voice conversion: post-op -> pre-op speech domain adaptation"
+requires-python = "==3.12.*"
+dependencies = [
+    "mlflow",
+    "numpy",
+    "pandas",
+    "odfpy",
+    "torch",
+    "torchcodec",
+    "tqdm",
+    "ipykernel",
+    "audiomentations",
+    "hydra-core",
+    "transformers>=5.17.0",
+    "jiwer>=4.0.0",
+    "gigaam",
+    "praat-parselmouth>=0.4.7",
+]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.ruff]
+line-length = 100
+# vendored third-party code (knn-vc, MIT), kept as-is
+extend-exclude = ["src/models/knnvc/wavlm", "src/models/knnvc/hifigan"]
+
+[tool.uv]
+# only resolve package versions published at least a week ago
+exclude-newer = "1 week"
+# CUDA libs and triton come with the NGC container torch; the stock wheels from torch's
+# deps shadow them (torch preloads site-packages/nvidia/*) -> cuDNN 9.24 vs 9.25 mismatch
+override-dependencies = [
+    "cuda-bindings; sys_platform == 'never'",
+    "cuda-toolkit; sys_platform == 'never'",
+    "nvidia-cudnn-cu13; sys_platform == 'never'",
+    "nvidia-cusparselt-cu13; sys_platform == 'never'",
+    "nvidia-nccl-cu13; sys_platform == 'never'",
+    "nvidia-nvshmem-cu13; sys_platform == 'never'",
+    "triton; sys_platform == 'never'",
+]
+
+[tool.uv.sources]
+gigaam = { git = "https://github.com/salute-developers/GigaAM" }
